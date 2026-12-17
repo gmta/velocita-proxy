@@ -61,6 +61,7 @@ For every mirror, the following configuration options are available:
 | `MIRROR_{name}_ALLOW_INSECURE`       | No       | One of: `true`, `false` (default)      | Disable upstream TLS verification       |
 | `MIRROR_{name}_ALLOW_REVALIDATE`     | No       | One of: `true`, `false` (default)      | Allow revalidation of cached items       |
 | `MIRROR_{name}_PACKAGES_JSON_EXPIRY` | No       | Time (default: `2m`)                   | Time after which `packages.json` expires |
+| `MIRROR_{name}_METADATA_EXPIRY`      | No       | Time (default: `5m`)                   | Time after which `p2/` metadata expires  |
 | `MIRROR_{name}_AUTH_TYPE`            | No       | One of: `basic` (default), `bearer`    | Type of upstream authentication          |
 | `MIRROR_{name}_AUTH_USERNAME`        | No       | String                                 | Username for authentication              |
 | `MIRROR_{name}_AUTH_PASSWORD`        | No       | String                                 | Password or token for authentication     |
