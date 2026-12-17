@@ -35,6 +35,7 @@ ENV.keys.map { |key| key.to_s }
             :allow_insecure => ENV["MIRROR_#{name}_ALLOW_INSECURE"] == 'true',
             :revalidate => (ENV["MIRROR_#{name}_ALLOW_REVALIDATE"] || 'false') == 'true',
             :packages_json_expiry => ENV["MIRROR_#{name}_PACKAGES_JSON_EXPIRY"] || '2m',
+            :metadata_expiry => ENV["MIRROR_#{name}_METADATA_EXPIRY"] || '5m',
             :auth_type => ENV["MIRROR_#{name}_AUTH_TYPE"] || 'basic',
             :auth_user => ENV["MIRROR_#{name}_AUTH_USERNAME"] || '',
             :auth_pass => ENV["MIRROR_#{name}_AUTH_PASSWORD"] || '',
@@ -174,6 +175,18 @@ server {
         location = /mirror/<%= mirror[:path] %>/packages.json {
             proxy_pass <%= mirror[:url] %>packages.json;
             proxy_cache_valid 200 <%= mirror[:packages_json_expiry] %>;
+        }
+
+        # Composer v2 package metadata (p2/) is not content-addressed: the same URL changes on every release. Expire it
+        # quickly and revalidate it upstream before serving it again, instead of serving the previous copy while
+        # updating in the background.
+        location /mirror/<%= mirror[:path] %>/p2/ {
+            proxy_pass <%= mirror[:url] %>p2/;
+            proxy_cache_background_update off;
+            proxy_cache_revalidate on;
+            proxy_cache_use_stale error timeout http_403 http_404 http_429 http_500 http_502 http_503 http_504;
+            proxy_cache_valid 200 <%= mirror[:metadata_expiry] %>;
+            proxy_cache_valid 404 30s;
         }
     <%- end -%>
     }
